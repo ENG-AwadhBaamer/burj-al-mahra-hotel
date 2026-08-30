@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+<title>فندق برج المهرة –  | شركة الجوهرة للحلول التقنية</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.8/dist/umd/supabase.min.js"></script>
+<style>
+/* ====== إعدادات أساسية ====== */
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Tajawal',system-ui,sans-serif}
+body{background:#f8f7f4;min-height:100vh;font-size:14px}
+/* ====== الأزرار ====== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.25rem;padding:.4rem .8rem;border-radius:9999px;font-weight:700;font-size:.75rem;border:none;cursor:pointer;transition:all .2s;box-shadow:0 2px 4px rgba(0,0,0,.1);min-width:60px;white-space:nowrap}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:#c9a86a;color:#fff}.btn-success{background:#22c55e;color:#fff}.btn-danger{background:#ef4444;color:#fff}.btn-info{background:#3b82f6;color:#fff}.btn-dark{background:#1f2937;color:#fff}.btn-warning{background:#f59e0b;color:#fff}.btn-outline{background:transparent;border:2px solid #e5e7eb;color:#374151}
+.container{max-width:1280px;margin:0 auto;padding:0.8rem}
+/* ====== الجداول ====== */
+.table-wrapper{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:12px}
+.table{width:100%;border-collapse:collapse;min-width:600px}
+.table th,.table td{padding:.6rem .5rem;text-align:right;border-bottom:1px solid #e5e7eb;font-size:.8rem}
+.table th{background:#f9fafb;font-weight:700}
+/* ====== التذييل ====== */
+.footer{background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);color:#fff;padding:16px;border-radius:16;margin-top:24;border:2px solid #C9A86A;box-shadow:0 8px 32px rgba(0,0,0,0.2)}
+.footer .inner{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.footer .logo{height:50px;background:#fff;padding:4px;border-radius:12;box-shadow:0 4px 12px rgba(201,168,106,0.3)}
+.footer .info{flex:1;min-width:200px}
+.footer .info .title{font-weight:900;color:#fbbf24;font-size:14px;margin-bottom:4px}
+.footer .info .grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:10px;line-height:1.6;color:#cbd5e1}
+.footer .badge{text-align:center;background:rgba(251,191,36,0.1);padding:10px 14px;border-radius:12;border:1px solid rgba(251,191,36,0.3);font-size:10px;color:#fbbf24;font-weight:800}
+.footer .badge .icon{font-size:18px;display:block;margin-top:4px}
+
+/* ====== الهيدر ====== */
+.header{position:sticky;top:0;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border-bottom:1px solid #eee;z-index:10;padding:0 12px;height:56px;display:flex;align-items:center;justify-content:space-between}
+.header .logo-area{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.header .logo-area img{height:28px;background:#fff;padding:2px;border-radius:6px}
+.header .logo-area .brand{font-size:13px;font-weight:800;line-height:1.2}
+.header .logo-area .brand small{display:block;font-size:8px;color:#C9A86A;font-weight:700}
+.header .logo-area .version{background:linear-gradient(135deg,#C9A86A,#fbbf24);color:#fff;font-size:8px;padding:2px 8px;border-radius:99;font-weight:800;box-shadow:0 2px 8px rgba(201,168,106,0.4)}
+.header .user-area{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.header .user-area .username{font-size:10px;color:#666;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.header .user-area .btn{font-size:10px;padding:4px 8px;min-width:auto}
+
+/* ====== تبويبات ====== */
+.tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:4px 0 10px 0;margin-bottom:12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs .btn{flex-shrink:0;font-size:11px;padding:6px 12px;min-width:auto}
+
+/* ====== بطاقات الغرف ====== */
+.rooms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.room-card{background:#fff;border:1px solid #e5e7eb;border-radius:16;padding:14px;transition:all .2s}
+.room-card .room-header{display:flex;justify-content:space-between;align-items:center}
+.room-card .room-number{font-weight:700;font-size:14px}
+.room-card .room-status{font-size:10px;padding:2px 8px;border-radius:99;border:1px solid #ddd}
+.room-card .room-prices{display:flex;flex-direction:column;gap:4px;margin-top:6px;font-size:11px}
+.room-card .price-row{display:flex;justify-content:space-between;padding:5px 8px;border-radius:8;font-weight:700}
+.room-card .room-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.room-card .room-actions .btn{font-size:10px;padding:4px 10px;min-width:auto;flex:1 1 auto}
+
+/* ====== عرض الحجوزات (جدول) ====== */
+.booking-actions{display:flex;gap:4px;flex-wrap:wrap}
+.booking-actions .btn{font-size:10px;padding:3px 8px;min-width:auto}
+
+/* ====== الديون ====== */
+.debts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+
+/* ====== الإعدادات ====== */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.settings-grid{grid-template-columns:1fr}}
+.settings-input{width:100%;padding:8px;border-radius:6;border:1px solid #ddd;font-size:14px}
+
+/* ====== المودال ====== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal-content{background:#fff;border-radius:20;padding:20px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto}
+.modal-content input,.modal-content select,.modal-content textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10;font-size:14px;margin-bottom:8px}
+.modal-content .modal-buttons{display:flex;gap:8px;margin-top:12px}
+.modal-content .modal-buttons .btn{flex:1;padding:10px;font-size:14px}
+
+/* ====== تحسينات للجوال ====== */
+@media(max-width:600px){
+  body{font-size:13px}
+  .container{padding:0.5rem}
+  .header{height:50px;padding:0 8px}
+  .header .logo-area .brand{font-size:11px}
+  .header .logo-area .brand small{font-size:7px}
+  .header .user-area .username{max-width:60px;font-size:9px}
+  .header .user-area .btn{font-size:9px;padding:3px 6px}
+  .tabs .btn{font-size:10px;padding:4px 8px}
+  .rooms-grid{grid-template-columns:1fr;gap:10px}
+  .room-card{padding:12px}
+  .room-card .room-number{font-size:13px}
+  .room-card .room-prices{font-size:10px}
+  .room-card .room-actions .btn{font-size:9px;padding:3px 6px}
+  .debts-grid{grid-template-columns:1fr}
+  .table-wrapper{min-width:0}
+  .table{min-width:500px;font-size:11px}
+  .table th,.table td{padding:.4rem .3rem}
+  .footer .inner{flex-direction:column;align-items:stretch;text-align:center}
+  .footer .info .grid{grid-template-columns:1fr}
+  .footer .badge{margin-top:8px}
+  .modal-content{padding:16px;max-width:95%}
+  .btn{font-size:11px;padding:.3rem .6rem;min-width:50px}
+  .settings-grid{grid-template-columns:1fr}
+}
+
+/* ====== تحسينات إضافية ====== */
+.alert-box{background:#fef3c7;border:2px solid #f59e0b;border-radius:12;padding:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.flex-wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+const SUPER_ADMIN_EMAIL = 'barj777763523@gmail.com';
+const SUPABASE_URL = 'https://dmhcauipklcknyrbyoay.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_MjvxkfofP6lSngOiwvdL_w_R_8vyz_4';
+const LOGO_JAWHARA = "data:image/jpeg;base64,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";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:true, autoRefreshToken:true}});
+
+function fmtErr(err){ if(!err) return null; return {message:err.message, details:err.details||'', hint:err.hint||'', code:err.code||'', full: JSON.stringify(err,null,2)}; }
+
+function LoginScreen({onLogin, connectionStatus}){
+  const [email,setEmail]=React.useState(''); const [password,setPassword]=React.useState(''); const [loading,setLoading]=React.useState(false); const [error,setError]=React.useState('');
+  const handleSubmit=async(e)=>{
+    e.preventDefault(); setLoading(true); setError('');
+    try{
+      const {data, error} = await supabase.auth.signInWithPassword({email,password});
+      if(error) throw error;
+      const u=data.user; let role='employee'; let perms=[];
+      let displayName = u.email;
+      if(u.email===SUPER_ADMIN_EMAIL){ role='superadmin'; perms=['edit_general','manage_rooms','manage_bookings','manage_debts','manage_users']; }
+      else{
+        const {data:prof} = await supabase.from('profiles').select('*').eq('id',u.id).maybeSingle();
+        if(prof){ role=prof.role||'employee'; perms=prof.permissions||[]; displayName = prof.display_name || prof.username || u.email; }
+      }
+      onLogin({...u, role, permissions:perms, display_name: displayName});
+    }catch(err){ setError(err.message); } finally{ setLoading(false); }
+  };
+  return (
+    <div className="container" style={{minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center'}}>
+      <div style={{width:'100%',maxWidth:420,background:'#fff',borderRadius:24,padding:32,boxShadow:'0 20px 60px rgba(0,0,0,.08)',border:'1px solid #eee'}}>
+        <div style={{display:'flex',flexDirection:'column',alignItems:'center',marginBottom:24}}>
+          <div style={{width:64,height:64,borderRadius:18,background:'#C9A86A',display:'flex',alignItems:'center',justifyContent:'center',marginBottom:12,fontSize:28,color:'#fff'}}>🏨</div>
+          <h1 style={{fontSize:26,fontWeight:800}}>فندق برج المهرة</h1>
+          <p style={{color:'#8A8A8A',fontSize:14}}>للفخامة عنوان</p>
+          <div style={{marginTop:8,fontSize:11,display:'flex',alignItems:'center',gap:6}}><span style={{width:8,height:8,borderRadius:999,background:connectionStatus?'#22c55e':'#f59e0b',display:'inline-block'}}></span>{connectionStatus?'إعداد وتصميم شركة الجوهرة للحلول التقنية والبرمجيات':'جاري الاتصال...'}</div>
+        </div>
+        <form onSubmit={handleSubmit} style={{display:'flex',flexDirection:'column',gap:16}}>
+          <input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="البريد" style={{width:'100%',padding:'12px 16px',borderRadius:12,border:'1px solid #E8E2D9'}} dir="ltr"/>
+          <input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="كلمة المرور" style={{width:'100%',padding:'12px 16px',borderRadius:12,border:'1px solid #E8E2D9'}} dir="ltr"/>
+          {error && <div style={{background:'#fef2f2',color:'#b91c1c',padding:8,borderRadius:8,fontSize:13}}>{error}</div>}
+          <button type="submit" disabled={loading} className="btn btn-primary" style={{width:'100%',padding:12,fontSize:15}}>{loading?'جاري...':'دخول النظام'}</button>
+        </form>
+      </div>
+      <div style={{marginTop:12,fontSize:11,color:'#999'}}>برمجة م/عوض باعامر 775233773</div>
+    </div>
+  );
+}
+
+// ===== مكون الإعدادات =====
+function SettingsPanel({ settings, setSettings, saveSettings }){
+  const [form, setForm] = React.useState(settings);
+  React.useEffect(()=>{ setForm(settings); },[settings]);
+  const upd=(k,v)=>setForm(p=>({...p,[k]:v}));
+  return (
+    <div style={{background:'#fff',borderRadius:16,padding:20,border:'1px solid #eee'}}>
+      <h3 style={{fontWeight:800,marginBottom:12}}>⚙️ الإعدادات – أسعار فندق برج المهرة</h3>
+      <div className="settings-grid">
+        <div style={{background:'#f9fafb',padding:14,borderRadius:10,border:'1px solid #eee'}}>
+          <div style={{fontWeight:700,fontSize:12,marginBottom:10}}>🌙 المبيت (ليلة)</div>
+          <div style={{marginBottom:8}}><label style={{fontSize:11}}>غرفة عادية</label><input type="number" value={form.mabit_regular} onChange={e=>upd('mabit_regular', Number(e.target.value))} className="settings-input"/></div>
+          <div><label style={{fontSize:11}}>جناح</label><input type="number" value={form.mabit_suite} onChange={e=>upd('mabit_suite', Number(e.target.value))} className="settings-input"/></div>
+        </div>
+        <div style={{background:'#f5f3ff',padding:14,borderRadius:10,border:'1px solid #ddd6fe'}}>
+          <div style={{fontWeight:700,fontSize:12,marginBottom:10}}>☀️ الاستراحة (4 ساعات)</div>
+          <div style={{marginBottom:8}}><label style={{fontSize:11}}>غرفة عادية</label><input type="number" value={form.istiraha_regular} onChange={e=>upd('istiraha_regular', Number(e.target.value))} className="settings-input"/></div>
+          <div><label style={{fontSize:11}}>جناح</label><input type="number" value={form.istiraha_suite} onChange={e=>upd('istiraha_suite', Number(e.target.value))} className="settings-input"/></div>
+        </div>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:10,marginTop:12}}>
+        <div><label style={{fontSize:11}}>🕛 ساعة الخروج</label><input type="number" value={form.checkout_hour} onChange={e=>upd('checkout_hour', Number(e.target.value))} className="settings-input"/></div>
+        <div><label style={{fontSize:11}}>⏰ تغاضي حتى</label><input type="number" value={form.grace_hour} onChange={e=>upd('grace_hour', Number(e.target.value))} className="settings-input"/></div>
+        <div><label style={{fontSize:11}}>🎁 حد خصم الموظف</label><input type="number" value={form.max_discount_employee} onChange={e=>upd('max_discount_employee', Number(e.target.value))} className="settings-input"/></div>
+      </div>
+      <button onClick={()=>{ setSettings(form); saveSettings(form); }} className="btn btn-primary" style={{width:'100%',padding:12,fontWeight:800,marginTop:14,fontSize:14}}>💾 حفظ الإعدادات أونلاين</button>
+    </div>
+  );
+}
+
+function Dashboard({user,onLogout}){
+  const isSuperAdmin=user.role==='superadmin'; const isAdmin=user.role==='admin'||isSuperAdmin;
+  const permissions = user.permissions || [];
+  const canManageRooms = isSuperAdmin || isAdmin || permissions.includes('manage_rooms');
+  const canManageBookings = isSuperAdmin || isAdmin || permissions.includes('manage_bookings') || permissions.includes('edit_general');
+  const canManageDebts = isSuperAdmin || isAdmin || permissions.includes('manage_debts') || permissions.includes('edit_general');
+  const canViewReports = isSuperAdmin || isAdmin || permissions.includes('manage_bookings') || permissions.includes('edit_general') || permissions.includes('manage_debts');
+
+  const [activeTab,setActiveTab]=React.useState('rooms');
+  const [rooms,setRooms]=React.useState([]); const [bookings,setBookings]=React.useState([]); const [debts,setDebts]=React.useState([]); const [usersList,setUsersList]=React.useState([]);
+  const [loading,setLoading]=React.useState(true); const [error,setError]=React.useState(''); const [errorsMap,setErrorsMap]=React.useState({});
+  const [submitting,setSubmitting]=React.useState(false); const [modal,setModal]=React.useState(null);
+  const [reportType,setReportType]=React.useState('daily'); const [reportDate,setReportDate]=React.useState(new Date().toISOString().slice(0,10));
+  const [reportStart,setReportStart]=React.useState(new Date(Date.now()-30*86400000).toISOString().slice(0,10));
+  const [reportEnd,setReportEnd]=React.useState(new Date().toISOString().slice(0,10));
+  const [clientName,setClientName]=React.useState(''); const [clientList,setClientList]=React.useState([]); const [reportResult,setReportResult]=React.useState(null);
+  const [notifications,setNotifications]=React.useState(()=>{ try{ return JSON.parse(localStorage.getItem('hotel_notif')||'[]'); }catch{ return []; } });
+  const [showNotifications,setShowNotifications]=React.useState(false);
+  const pushNotif = (title, body)=>{ const n={id:Date.now(), title, body, time:new Date().toLocaleString('ar-EG')}; const up=[n, ...notifications].slice(0,40); setNotifications(up); localStorage.setItem('hotel_notif', JSON.stringify(up)); };
+
+  // الإعدادات
+  const [settings, setSettings] = React.useState({
+    istiraha_regular: 25000,
+    istiraha_suite: 40000,
+    mabit_regular: 35000,
+    mabit_suite: 65000,
+    checkout_hour: 12,
+    grace_hour: 14,
+    max_discount_employee: 5000
+  });
+
+  const [bannedList, setBannedList] = React.useState([]);
+
+  // فلتر الغرف
+  const [roomsFilter, setRoomsFilter] = React.useState('all');
+
+  const fetchAllData=React.useCallback(async()=>{
+    setLoading(true); setError(''); setErrorsMap({});
+    const newErrors={};
+    try{
+      const {data:roomsData, error:roomsErr}=await supabase.from('rooms').select('*').order('number');
+      if(roomsErr) newErrors.rooms=fmtErr(roomsErr); else setRooms(roomsData||[]);
+      const {data:bookingsData, error:bookingsErr}=await supabase.from('bookings').select('*').order('check_in',{ascending:false});
+      if(bookingsErr) newErrors.bookings=fmtErr(bookingsErr); else { setBookings(bookingsData||[]); setClientList([...new Set((bookingsData||[]).map(b=>b.guest_name).filter(Boolean))]); }
+      const {data:debtsData, error:debtsErr}=await supabase.from('debts').select('*').order('created_at',{ascending:false});
+      if(debtsErr) newErrors.debts=fmtErr(debtsErr); else setDebts(debtsData||[]);
+      if(isSuperAdmin){
+        const {data:usersData, error:usersErr}=await supabase.from('profiles').select('*');
+        if(usersErr) newErrors.profiles=fmtErr(usersErr); else setUsersList(usersData||[]);
+      }
+      const {data:sd}=await supabase.from('hotel_settings').select('*').limit(1).maybeSingle();
+      if(sd){
+        setSettings({
+          istiraha_regular: sd.istiraha_regular || 25000,
+          istiraha_suite: sd.istiraha_suite || 40000,
+          mabit_regular: sd.mabit_regular || 35000,
+          mabit_suite: sd.mabit_suite || 65000,
+          checkout_hour: sd.checkout_hour || 12,
+          grace_hour: sd.grace_hour || 14,
+          max_discount_employee: sd.max_discount_employee || 5000
+        });
+      }
+      const {data:banned} = await supabase.from('banned_persons').select('*').order('created_at',{ascending:false});
+      if(banned) setBannedList(banned);
+      setErrorsMap(newErrors);
+      if(Object.keys(newErrors).length) setError('⚠️ يوجد أخطاء RLS في بعض الجداول');
+    }catch(err){ setError(err.message); } finally{ setLoading(false); }
+  },[isSuperAdmin]);
+
+  React.useEffect(()=>{ fetchAllData(); },[fetchAllData]);
+
+  const saveSettings = async(newS)=>{
+    if(!isAdmin) return alert('⛔ للمدراء فقط');
+    setSettings(newS);
+    try{
+      localStorage.setItem('hotel_settings', JSON.stringify(newS));
+      const {data:ex}=await supabase.from('hotel_settings').select('id').limit(1).maybeSingle();
+      if(ex){ await supabase.from('hotel_settings').update(newS).eq('id', ex.id); }
+      else { await supabase.from('hotel_settings').insert([newS]); }
+      alert('✅ تم حفظ الإعدادات أونلاين');
+      pushNotif('تحديث الإعدادات', 'تم حفظ الأسعار الجديدة');
+    }catch(err){ alert('تم الحفظ محلياً: '+err.message); }
+  };
+
+  const addBannedPerson = async(person)=>{
+    if(!isAdmin) return alert('⛔ للمدراء فقط');
+    setSubmitting(true);
+    try{
+      const {error}=await supabase.from('banned_persons').insert([{name:person.name.trim(), phone:person.phone||'', id_number:person.id_number||'', reason:person.reason.trim(), banned_by:user.id, banned_by_name:user.display_name||''}]);
+      if(error) throw error;
+      setModal(null);
+      const {data}=await supabase.from('banned_persons').select('*').order('created_at',{ascending:false});
+      if(data) setBannedList(data);
+      pushNotif('إضافة ممنوع', person.name);
+    }catch(err){ alert(err.message); }
+    setSubmitting(false);
+  };
+  const deleteBannedPerson = async(id)=>{ if(!confirm('حذف؟')) return; await supabase.from('banned_persons').delete().eq('id',id); setBannedList(p=>p.filter(x=>x.id!==id)); pushNotif('حذف ممنوع', ''); };
+  const checkIfBanned = (gn,gp)=>{
+    if(!bannedList.length) return null;
+    const a=(gn||'').toLowerCase().trim(); const b=(gp||'').trim();
+    return bannedList.find(x=>{ const n=(x.name||'').toLowerCase().trim(); return (a&&n&&(a.includes(n)||n.includes(a))) || (b&&x.phone&&b===x.phone); })||null;
+  };
+
+  // دوال الحجوزات
+  const confirmBooking=async(b)=>{ if(!canManageBookings) return alert('⛔ ليس لديك صلاحية تأكيد الحجز'); setSubmitting(true); const {error}=await supabase.from('bookings').update({status:'occupied'}).eq('id',b.id); if(!error) await supabase.from('rooms').update({status:'occupied'}).eq('number',b.room_number); await fetchAllData(); setSubmitting(false); pushNotif('تأكيد '+b.guest_name); };
+  const canCancelBooking=(b)=>{
+    if(isAdmin) return true;
+    const created = b.created_at ? new Date(b.created_at) : new Date();
+    const now = new Date();
+    const diffMin = (now - created) / 1000 / 60;
+    return diffMin <= 15;
+  };
+  const cancelBooking=async(b)=>{ 
+    if(!canCancelBooking(b)) return alert('⛔ لا يمكن للموظف إلغاء الحجز بعد مرور 15 دقيقة - خاص بالمدراء فقط');
+    if(!confirm('❌ إلغاء حجز '+b.guest_name+' - غرفة '+b.room_number+'؟')) return; 
+    setSubmitting(true); 
+    try{ 
+      await supabase.from('bookings').delete().eq('room_number',String(b.room_number)); 
+      await supabase.from('bookings').delete().eq('id',b.id); 
+      await supabase.from('rooms').update({status:'available'}).eq('number',String(b.room_number)); 
+    }catch(e){} 
+    setBookings(prev=>prev.filter(x=>String(x.room_number)!==String(b.room_number))); 
+    setRooms(prev=>prev.map(r=>String(r.number)===String(b.room_number)?{...r,status:'available'}:r)); 
+    await fetchAllData(); 
+    setSubmitting(false); 
+  };
+  const deleteFinishedBooking=async(b)=>{ if(!isSuperAdmin) return alert('للمدير العام فقط'); if(!confirm('حذف حجز منتهي '+b.guest_name+'؟')) return; setSubmitting(true); await supabase.from('bookings').delete().eq('id',b.id); await fetchAllData(); setSubmitting(false); };
+  const addService=async(booking,amount,reason)=>{ if(!canManageBookings) return alert('⛔ ليس لديك صلاحية إضافة خدمة'); if(!amount) return; setSubmitting(true); const newTotal=(booking.total_amount||0)+amount; const newRemaining=(booking.remaining_amount||0)+amount; const {error}=await supabase.from('bookings').update({total_amount:newTotal, remaining_amount:newRemaining}).eq('id',booking.id); if(!error){ await fetchAllData(); setModal(null); pushNotif('خدمة غرفة '+booking.room_number); } setSubmitting(false); };
+  const checkout=async(booking,reason)=>{ if(!canManageBookings) return alert('⛔ ليس لديك صلاحية الخروج'); setSubmitting(true); const rem=booking.remaining_amount||0; if(rem>0) await supabase.from('debts').insert([{guest_name:booking.guest_name, amount:rem, remaining:rem, reason:reason||`متبقي غرفة ${booking.room_number}`, room_number:booking.room_number}]); await supabase.from('bookings').update({status:'checked_out'}).eq('id',booking.id); await supabase.from('rooms').update({status:'available'}).eq('number',booking.room_number); setModal(null); await fetchAllData(); setSubmitting(false); };
+  const payDebt=async(debt,amount)=>{ if(!canManageDebts) return alert('⛔ ليس لديك صلاحية سداد الديون'); if(!amount) return; setSubmitting(true); const newRemaining=debt.remaining-amount; if(newRemaining<=0) await supabase.from('debts').delete().eq('id',debt.id); else await supabase.from('debts').update({remaining:newRemaining}).eq('id',debt.id); setModal(null); await fetchAllData(); setSubmitting(false); };
+  const deleteDebt=async(debt)=>{ if(!canManageDebts) return alert('⛔ ليس لديك صلاحية حذف الدين'); if(!confirm('حذف دين '+debt.guest_name+'؟')) return; setSubmitting(true); await supabase.from('debts').delete().eq('id',debt.id); await fetchAllData(); setSubmitting(false); };
+  const updateRoomPrice=async(roomNumber,newPrice)=>{ if(!canManageRooms) return alert('⛔ ليس لديك صلاحية تعديل السعر'); if(!newPrice) return; setSubmitting(true); await supabase.from('rooms').update({price:newPrice}).eq('number',roomNumber); setModal(null); await fetchAllData(); setSubmitting(false); };
+  const addUser=async(userData)=>{
+    if(userData.role==='superadmin' && !isSuperAdmin){ alert('⛔ فقط المدير العام يمكنه إضافة مدير عام جديد'); return; }
+    setSubmitting(true); 
+    const {error}=await supabase.from('profiles').insert([userData]); 
+    if(error) alert(error.message); else { setModal(null); await fetchAllData(); } 
+    setSubmitting(false); 
+  };
+  const updateUser=async(id,userData)=>{
+    const target = usersList.find(u=>u.id===id);
+    if(target && target.role==='superadmin' && !isSuperAdmin){ alert('⛔ غير مسموح: لا يمكنك تعديل حساب مدير عام'); return; }
+    if(userData.role==='superadmin' && !isSuperAdmin){ alert('⛔ غير مسموح: فقط المدير العام يمكنه إنشاء أو ترقية لمدير عام'); return; }
+    setSubmitting(true); 
+    const {error}=await supabase.from('profiles').update(userData).eq('id',id); 
+    if(error) alert(error.message); else { setModal(null); await fetchAllData(); } 
+    setSubmitting(false); 
+  };
+  const deleteUser=async(id)=>{
+    const target = usersList.find(u=>u.id===id);
+    if(target && target.role==='superadmin' && !isSuperAdmin){ alert('⛔ لا يمكنك حذف حساب مدير عام'); return; }
+    if(!confirm('حذف المستخدم؟')) return; 
+    setSubmitting(true); 
+    await supabase.from('profiles').delete().eq('id',id); 
+    await fetchAllData(); 
+    setSubmitting(false); 
+  };
+
+  const ErrorBox=({title,err})=>err?(
+    <div style={{background:'#fef2f2',border:'1px solid #fecaca',borderRadius:12,padding:12,marginBottom:12}}>
+      <b style={{color:'#b91c1c',fontSize:13}}>❌ {title}: {err.message}</b>
+      <pre style={{background:'#fff',padding:8,borderRadius:8,marginTop:6,fontSize:10,direction:'ltr',overflow:'auto'}}>{err.full}</pre>
+      {err.code==='42501' && <div style={{background:'#fef3c7',padding:8,borderRadius:8,marginTop:6,fontSize:11}}>خطأ RLS – اذهب لتبويب 🔧 الإصلاح وانسخ الكود.</div>}
+    </div>
+  ):null;
+
+  const generateReport=()=>{
+    let filtered=[]; let title='';
+    if(reportType==='daily'){
+      const d=new Date(reportDate); d.setHours(0,0,0,0); const endD=new Date(reportDate); endD.setHours(23,59,59,999);
+      filtered=bookings.filter(b=>{ const bd=new Date(b.check_in); return bd>=d && bd<=endD; }); title=`تقرير يوم ${reportDate}`;
+    } else if(reportType==='period'){
+      const s=new Date(reportStart); s.setHours(0,0,0,0); const e=new Date(reportEnd); e.setHours(23,59,59,999);
+      filtered=bookings.filter(b=>{ const bd=new Date(b.check_in); return bd>=s && bd<=e; }); title=`من ${reportStart} إلى ${reportEnd}`;
+    } else {
+      if(!clientName) return alert('أدخل اسم العميل'); filtered=bookings.filter(b=>b.guest_name&&b.guest_name.includes(clientName)); title=`تقرير عميل: ${clientName}`;
+    }
+    const totalRevenue=filtered.reduce((s,b)=>s+(b.total_amount||0),0); const totalPaid=filtered.reduce((s,b)=>s+(b.paid_amount||0),0); const totalRemaining=filtered.reduce((s,b)=>s+(b.remaining_amount||0),0);
+    setReportResult({title, bookings:filtered, totalRevenue, totalPaid, totalRemaining, count:filtered.length});
+  };
+
+  // دوال العرض
+  const renderRooms=()=>{
+    if(errorsMap.rooms) return <ErrorBox title="rooms" err={errorsMap.rooms}/>;
+    if(rooms.length===0) return <div style={{textAlign:'center',padding:32,color:'#888'}}>لا توجد غرف</div>;
+    
+    const floors={}; 
+    rooms.forEach(r=>{ 
+      const fl = r.floor || Math.floor(Number(r.number)/100) || 1; 
+      if(!floors[fl]) floors[fl]=[]; 
+      floors[fl].push(r); 
+    });
+    const floorList = Object.keys(floors).sort((a,b)=>a-b);
+    
+    const isSuite = (r)=>{
+      const type = String(r.type||'').toLowerCase();
+      const name = String(r.name||'');
+      return type.includes('suite') || type.includes('جناح') || name.includes('جناح') || name.includes('سويت') || type.includes('vip');
+    };
+    const suites = rooms.filter(r=>isSuite(r));
+    const regularRooms = rooms.filter(r=>!isSuite(r));
+    
+    const getFilteredRooms = ()=>{
+      if(roomsFilter==='all') return rooms;
+      if(roomsFilter==='suites') return suites;
+      if(roomsFilter==='regular') return regularRooms;
+      return floors[roomsFilter]||[];
+    };
+    const filteredRooms = getFilteredRooms();
+    
+    const countByStatus = (list)=>{
+      return {
+        available: list.filter(r=>{ const b=bookings.find(x=>x.room_number===r.number && x.status!=='checked_out'); return !b && r.status==='available'; }).length,
+        reserved: list.filter(r=> bookings.find(x=>x.room_number===r.number && x.status==='reserved')).length,
+        occupied: list.filter(r=> bookings.find(x=>x.room_number===r.number && x.status==='occupied')).length,
+        cleaning: list.filter(r=> r.status==='cleaning').length
+      };
+    };
+    const sc = countByStatus(filteredRooms);
+    
+    const renderRoomCard = (room)=>{
+      const booking=bookings.find(b=>b.room_number===room.number && b.status!=='checked_out');
+      let status=booking?booking.status:room.status; if(room.status==='cleaning') status='cleaning';
+      const bg=status==='available'?'#fff':status==='reserved'?'#ffedd5':status==='cleaning'?'#e0f2fe':'#fee2e2';
+      return (
+        <div className="room-card" style={{background:bg,border:'1px solid #e5e7eb',borderRadius:16,padding:14}}>
+          <div className="room-header">
+            <span className="room-number">{room.number}</span>
+            <span className="room-status" style={{background:status==='cleaning'?'#0ea5e9':'#fff',color:status==='cleaning'?'#fff':'#000'}}>
+              {status==='available'?'✅ متاحة':status==='reserved'?'⏳ محجوزة':status==='cleaning'?'🧹 نظافة':'🔴 مشغولة'}
+            </span>
+          </div>
+          <div className="room-prices">
+            <div className="price-row" style={{background:isSuite(room)?'#fef3c7':'#f0fdf4',border:isSuite(room)?'2px solid #f59e0b':'1px solid #bbf7d0'}}>
+              <span>{isSuite(room)?'👑 جناح مبيت':'🏠 غرفة مبيت'}</span>
+              <span>{(isSuite(room)?(settings.mabit_suite||65000):(settings.mabit_regular||35000)).toLocaleString()} ر.ي</span>
+            </div>
+            <div className="price-row" style={{background:isSuite(room)?'#fde68a':'#eff6ff',border:isSuite(room)?'2px solid #f59e0b':'1px solid #bfdbfe',fontWeight:900,color:isSuite(room)?'#92400e':'#1e40af'}}>
+              <span>{isSuite(room)?'👑 جناح استراحة':'☀️ استراحة'}</span>
+              <span>{(isSuite(room)?(settings.istiraha_suite||40000):(settings.istiraha_regular||25000)).toLocaleString()} ر.ي</span>
+            </div>
+          </div>
+          {canManageRooms && <button onClick={()=>setModal({type:'price', data:{roomNumber:room.number, currentPrice:room.price}})} className="btn btn-warning" style={{width:'100%',marginTop:6,fontSize:11}}>تعديل السعر</button>}
+          {booking && <div style={{marginTop:8,background:'#fff',padding:8,borderRadius:10,fontSize:12}}><b>{booking.guest_name}</b><div>خروج: {booking.check_out}</div><div style={{color:'#dc2626'}}>متبقي: {booking.remaining_amount?.toLocaleString()}</div>
+            <div className="room-actions">
+              {status==='reserved' && canManageBookings && <>
+                <button onClick={()=>confirmBooking(booking)} className="btn btn-success">✅ تأكيد</button>
+                <button onClick={()=>cancelBooking(booking)} className="btn btn-danger" style={{background:canCancelBooking(booking)?'#dc2626':'#9ca3af',opacity:canCancelBooking(booking)?1:0.5}}>❌ إلغاء {isAdmin?'':(canCancelBooking(booking)?'(15د)':'🔒')}</button>
+              </>}
+              {status==='occupied' && canManageBookings && <>
+                <button onClick={()=>setModal({type:'service', data:booking})} className="btn btn-info">💈 خدمة</button>
+                <button onClick={()=>setModal({type:'checkout', data:booking})} className="btn btn-dark" style={{background:'#059669'}}>🚪 خروج</button>
+                <button onClick={()=>cancelBooking(booking)} className="btn btn-danger" style={{background:canCancelBooking(booking)?'#dc2626':'#9ca3af',opacity:canCancelBooking(booking)?1:0.5}}>❌ إلغاء {isAdmin?'':(canCancelBooking(booking)?'':'🔒')}</button>
+              </>}
+              {status==='cleaning' && <>
+                <div style={{fontSize:11,color:'#0284c7',fontWeight:800,marginTop:4}}>🧹 قيد التنظيف</div>
+                <button onClick={()=>markCleaned(room.number)} className="btn btn-success" style={{width:'100%',marginTop:6,background:'#0ea5e9',fontWeight:800}}>✨ تم التنظيف - جاهزة للحجز</button>
+              </>}
+              {status!=='available' && isAdmin && <button onClick={()=>resetRoom(room.number)} className="btn" style={{background:'#111827',color:'#fff',fontSize:10,border:'2px solid #f59e0b'}}>🔓 فك (الحجز )</button>}
+            </div>
+          </div>}
+          {status==='available' && canManageBookings && <button onClick={()=>setModal({type:'booking', data:{roomNumber:room.number, guest_name:'', guest_phone:'', check_in:new Date().toISOString().slice(0,10), paid_amount:'', discount:'', booking_type:'mabit'}})} className="btn btn-primary" style={{width:'100%',marginTop:8}}>📝 حجز</button>}
+        </div>
+      );
+    };
+    
+    return (
+      <div>
+        <div className="tabs">
+          <button onClick={()=>setRoomsFilter('all')} className={roomsFilter==='all'?'btn btn-primary':'btn btn-outline'}>🏨 كل الغرف ({rooms.length})</button>
+          {floorList.map(fl=> <button key={fl} onClick={()=>setRoomsFilter(fl)} className={roomsFilter===String(fl)?'btn btn-primary':'btn btn-outline'}>🏢 الدور {fl} ({floors[fl].length})</button>)}
+          <button onClick={()=>setRoomsFilter('regular')} className={roomsFilter==='regular'?'btn btn-primary':'btn btn-outline'}>🛏️ عادية ({regularRooms.length})</button>
+          <button onClick={()=>setRoomsFilter('suites')} className={roomsFilter==='suites'?'btn btn-primary':'btn btn-outline'} style={{background:roomsFilter==='suites'?'#8b5cf6':'',color:roomsFilter==='suites'?'#fff':'',borderColor:roomsFilter==='suites'?'#8b5cf6':''}}>👑 أجنحة ({suites.length})</button>
+          <div style={{marginRight:'auto',display:'flex',gap:6,fontSize:10,background:'#f9fafb',padding:'4px 8px',borderRadius:8,flexWrap:'wrap'}}>
+            <span>🟢 {sc.available}</span>
+            <span>🟠 {sc.reserved}</span>
+            <span>🔴 {sc.occupied}</span>
+            {sc.cleaning>0 && <span>🧹 {sc.cleaning}</span>}
+          </div>
+        </div>
+        {roomsFilter==='all' ? (
+          floorList.map(floor=>(
+            <div key={floor} style={{marginBottom:20}}>
+              <div style={{display:'flex',justifyContent:'space-between',marginBottom:6}}><h3 style={{fontWeight:700,fontSize:14}}>الدور {floor}</h3><span style={{fontSize:11,color:'#888'}}>{floors[floor].length} غرف</span></div>
+              <div className="rooms-grid">
+                {floors[floor].map(r=>renderRoomCard(r))}
+              </div>
+            </div>
+          ))
+        ) : (
+          <div>
+            <div style={{display:'flex',justifyContent:'space-between',marginBottom:6}}><h3 style={{fontWeight:700,fontSize:14}}>{roomsFilter==='suites'?'👑 الأجنحة': roomsFilter==='regular'?'🛏️ الغرف العادية': '🏢 الدور '+roomsFilter}</h3><span style={{fontSize:11,color:'#888'}}>{filteredRooms.length} غرف</span></div>
+            <div className="rooms-grid">
+              {filteredRooms.map(r=>renderRoomCard(r))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderBookings=()=>{
+    if(errorsMap.bookings) return <ErrorBox title="bookings" err={errorsMap.bookings}/>;
+    return (
+      <div className="table-wrapper">
+        <table className="table">
+          <thead><tr><th>غرفة</th><th>نزيل</th><th>دخول</th><th>خروج</th><th>إجمالي</th><th>متبقي</th><th>حالة</th><th>إجراء</th></tr></thead>
+          <tbody>{bookings.map(b=><tr key={b.id}>
+            <td>{b.room_number}</td>
+            <td><div>{b.guest_name}</div><div style={{fontSize:10,color:'#888'}}>{b.guest_phone}</div></td>
+            <td>{b.check_in}</td><td>{b.check_out}</td>
+            <td>{b.total_amount?.toLocaleString()}</td>
+            <td style={{color:'#dc2626'}}>{b.remaining_amount?.toLocaleString()}</td>
+            <td>{b.status}</td>
+            <td><div className="booking-actions">
+              {b.status!=='checked_out'?<>
+                {b.status==='reserved'&&canManageBookings&&<><button onClick={()=>confirmBooking(b)} className="btn btn-success">تأكيد</button><button onClick={()=>cancelBooking(b)} className="btn btn-danger">إلغاء</button></>}
+                {b.status==='occupied'&&canManageBookings&&<><button onClick={()=>setModal({type:'service',data:b})} className="btn btn-info">خدمة</button><button onClick={()=>setModal({type:'checkout',data:b})} className="btn btn-dark">خروج</button></>}
+              </>:isSuperAdmin&&<button onClick={()=>deleteFinishedBooking(b)} className="btn btn-danger">🗑️</button>}
+            </div></td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+    );
+  };
+  const renderDebts=()=>{
+    if(errorsMap.debts) return <ErrorBox title="debts" err={errorsMap.debts}/>;
+    return <div className="debts-grid">{debts.map(d=><div key={d.id} style={{background:'#fff',padding:14,borderRadius:16,border:'1px solid #eee'}}><b>{d.guest_name}</b><div style={{fontSize:12,color:'#666'}}>{d.reason}</div><div style={{color:'#dc2626',fontWeight:700}}>{d.remaining?.toLocaleString()} ر.ي</div>{isAdmin&&<div style={{display:'flex',gap:6,marginTop:8,flexWrap:'wrap'}}><button onClick={()=>setModal({type:'payment',data:d})} className="btn btn-primary">سداد</button><button onClick={()=>deleteDebt(d)} className="btn btn-danger">حذف</button></div>}</div>)}</div>;
+  };
+  const renderReports=()=>{ if(!canViewReports) return <div style={{textAlign:'center',padding:32}}>⛔ ليس لديك صلاحية عرض التقارير</div>; return (
+    <div style={{background:'#fff',borderRadius:16,padding:16,border:'1px solid #eee'}}>
+      <h3 style={{fontWeight:700,marginBottom:12}}>📊 التقارير</h3>
+      <div style={{display:'flex',gap:12,flexWrap:'wrap',alignItems:'end',marginBottom:12}}>
+        <div><label style={{fontSize:11}}>نوع</label><br/><select value={reportType} onChange={e=>setReportType(e.target.value)} style={{padding:8,borderRadius:8,border:'1px solid #ddd'}}><option value="daily">يومي</option><option value="period">فترة</option><option value="client">عميل</option></select></div>
+        {reportType==='daily'&&<div><label style={{fontSize:11}}>تاريخ</label><br/><input type="date" value={reportDate} onChange={e=>setReportDate(e.target.value)} style={{padding:8,borderRadius:8,border:'1px solid #ddd'}}/></div>}
+        {reportType==='period'&&<><div><label style={{fontSize:11}}>من</label><br/><input type="date" value={reportStart} onChange={e=>setReportStart(e.target.value)} style={{padding:8,borderRadius:8,border:'1px solid #ddd'}}/></div><div><label style={{fontSize:11}}>إلى</label><br/><input type="date" value={reportEnd} onChange={e=>setReportEnd(e.target.value)} style={{padding:8,borderRadius:8,border:'1px solid #ddd'}}/></div></>}
+        {reportType==='client'&&<div><label style={{fontSize:11}}>اسم العميل</label><br/><input value={clientName} onChange={e=>setClientName(e.target.value)} list="clients" placeholder="ابحث" style={{padding:8,borderRadius:8,border:'1px solid #ddd'}}/><datalist id="clients">{clientList.map(c=><option key={c} value={c}/>)}</datalist></div>}
+        <button onClick={generateReport} className="btn btn-primary">عرض</button>
+      </div>
+      {reportResult&&<div id="report-content" style={{marginTop:12}}><h4 style={{textAlign:'center',fontWeight:700}}>{reportResult.title}</h4><div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:8,marginTop:12}}><div style={{background:'#f9fafb',padding:12,borderRadius:12}}><div style={{fontSize:11,color:'#888'}}>عدد</div><div style={{fontWeight:700,fontSize:18}}>{reportResult.count}</div></div><div style={{background:'#f0fdf4',padding:12,borderRadius:12}}><div style={{fontSize:11}}>إيراد</div><div style={{fontWeight:700,color:'#16a34a'}}>{reportResult.totalRevenue.toLocaleString()}</div></div><div style={{background:'#eff6ff',padding:12,borderRadius:12}}><div style={{fontSize:11}}>مدفوع</div><div style={{fontWeight:700,color:'#2563eb'}}>{reportResult.totalPaid.toLocaleString()}</div></div><div style={{background:'#fef2f2',padding:12,borderRadius:12}}><div style={{fontSize:11}}>متبقي</div><div style={{fontWeight:700,color:'#dc2626'}}>{reportResult.totalRemaining.toLocaleString()}</div></div></div><div className="table-wrapper"><table className="table"><thead><tr><th>غرفة</th><th>نزيل</th><th>دخول</th><th>خروج</th><th>إجمالي</th><th>متبقي</th></tr></thead><tbody>{reportResult.bookings.map(b=><tr key={b.id}><td>{b.room_number}</td><td>{b.guest_name}</td><td>{b.check_in}</td><td>{b.check_out}</td><td>{b.total_amount?.toLocaleString()}</td><td>{b.remaining_amount?.toLocaleString()}</td></tr>)}</tbody></table></div></div>}
+    </div>
+  );};
+  const renderUsers=()=>{
+    if(!isAdmin) return <div style={{textAlign:'center',padding:32}}>غير مصرح</div>;
+    const visibleUsers = isSuperAdmin ? usersList : usersList.filter(u=>u.role!=='superadmin');
+    if(errorsMap.profiles) return <ErrorBox title="profiles" err={errorsMap.profiles}/>;
+    return (
+      <div style={{background:'#fff',borderRadius:16,padding:16,border:'1px solid #eee'}}>
+        <div style={{display:'flex',justifyContent:'space-between',marginBottom:12,flexWrap:'wrap',gap:6}}><h3 style={{fontWeight:700}}>👥 المستخدمين ({usersList.length})</h3><button onClick={()=>setModal({type:'user',data:{id:'',username:'',display_name:'',role:'employee',permissions:[]}})} className="btn btn-primary">+ إضافة</button></div>
+        <div className="table-wrapper"><table className="table"><thead><tr><th>UUID</th><th>مستخدم</th><th>اسم</th><th>دور</th><th>إجراء</th></tr></thead><tbody>{visibleUsers.map(u=><tr key={u.id}><td style={{fontSize:10,direction:'ltr'}}>{u.id.slice(0,8)}…</td><td>{u.username}</td><td>{u.display_name}</td><td>{u.role}</td><td>{u.role==='superadmin' && !isSuperAdmin ? <span style={{fontSize:11,color:'#999'}}>⛔ محمي</span> : <><button onClick={()=>setModal({type:'user',data:u})} className="btn btn-info">تعديل</button><button onClick={()=>deleteUser(u.id)} className="btn btn-danger" style={{marginRight:6}}>حذف</button></>}</td></tr>)}</tbody></table></div>
+      </div>
+    );
+  };
+
+  const renderBanned=()=>{
+    return (
+      <div style={{background:'#fff',borderRadius:16,padding:16,border:'1px solid #eee'}}>
+        <div style={{display:'flex',justifyContent:'space-between',marginBottom:12,flexWrap:'wrap',gap:6}}><h3 style={{fontWeight:800}}>🚫 الممنوعين ({bannedList.length})</h3><button onClick={()=>setModal({type:'banned'})} className="btn btn-danger" style={{fontSize:11}}>➕ إضافة</button></div>
+        {bannedList.length===0? <div style={{textAlign:'center',padding:20,color:'#999'}}>لا يوجد ممنوعين</div> : <div className="debts-grid">{bannedList.map(b=><div key={b.id} style={{border:'2px solid #ef4444',borderRadius:10,padding:10}}><div style={{display:'flex',justifyContent:'space-between'}}><b style={{color:'#dc2626'}}>🚫 {b.name}</b><button onClick={()=>deleteBannedPerson(b.id)} style={{border:'none',background:'none'}}>🗑️</button></div><div style={{fontSize:11}}>📞 {b.phone||'-'}</div><div style={{fontSize:11,background:'#fef2f2',padding:6,borderRadius:6,marginTop:4}}>{b.reason}</div></div>)}</div>}
+      </div>
+    );
+  };
+
+  // ===== مودالات =====
+  const ModalWrap=({children})=><div className="modal-overlay"><div className="modal-content">{children}</div></div>;
+
+  // ===== BookingModal بدون أعمدة إضافية =====
+  const BookingModal=()=>{
+    const [guestName, setGuestName] = React.useState('');
+    const [guestPhone, setGuestPhone] = React.useState('');
+    const [checkIn, setCheckIn] = React.useState(new Date().toISOString().slice(0,10));
+    const [paidAmount, setPaidAmount] = React.useState('');
+    const [discount, setDiscount] = React.useState('');
+    const [bookingType, setBookingType] = React.useState('mabit');
+    const [hours, setHours] = React.useState(4);
+
+    const roomNumber = modal.data?.roomNumber || '';
+    const room = rooms.find(r => r.number === roomNumber);
+    const isSuite = room ? (String(room.type||'').toLowerCase().includes('suite') || String(room.name||'').includes('جناح')) : false;
+    const mabitPrice = isSuite ? (settings.mabit_suite || 65000) : (settings.mabit_regular || 35000);
+    const istirahaPrice = isSuite ? (settings.istiraha_suite || 40000) : (settings.istiraha_regular || 25000);
+
+    let total = 0;
+    let finalCheckOut = checkIn;
+    if(bookingType === 'mabit') {
+      const d = new Date(checkIn);
+      d.setDate(d.getDate() + 1);
+      finalCheckOut = d.toISOString().slice(0,10);
+      total = mabitPrice;
+    } else {
+      const h = Math.min(Math.max(hours, 1), 6);
+      total = (istirahaPrice / 4) * h;
+      finalCheckOut = checkIn;
+    }
+    const paid = Number(paidAmount) || 0;
+    const disc = Number(discount) || 0;
+    const finalTotal = total - disc;
+    const remaining = finalTotal - paid;
+    const banned = React.useMemo(()=> checkIfBanned(guestName, guestPhone), [guestName, guestPhone]);
+
+    React.useEffect(() => {
+      if(modal.data) {
+        setGuestName(modal.data.guest_name || '');
+        setGuestPhone(modal.data.guest_phone || '');
+        setCheckIn(new Date().toISOString().slice(0,10));
+        setPaidAmount(modal.data.paid_amount !== undefined ? modal.data.paid_amount : '');
+        setDiscount(modal.data.discount !== undefined ? modal.data.discount : '');
+        setBookingType(modal.data.booking_type || 'mabit');
+        setHours(modal.data.hours || 4);
+      }
+    }, [modal.data]);
+
+    const handleConfirm = async()=>{
+      if(!guestName.trim()) return alert('الاسم مطلوب');
+      if(banned && !confirm('⚠️ هذا النزيل ممنوع، هل تريد المتابعة؟')) return;
+      if(finalTotal < 0) return alert('المبلغ لا يمكن أن يكون سالباً');
+      setSubmitting(true);
+      
+      let finalCheckOut = checkIn;
+      if(bookingType === 'mabit') {
+        const d = new Date(checkIn);
+        d.setDate(d.getDate() + 1);
+        finalCheckOut = d.toISOString().slice(0,10);
+      } else {
+        finalCheckOut = checkIn;
+      }
+      
+      const insertData = {
+        room_number: roomNumber,
+        guest_name: guestName.trim(),
+        guest_phone: guestPhone,
+        check_in: checkIn,
+        check_out: finalCheckOut,
+        total_amount: finalTotal,
+        paid_amount: paid,
+        remaining_amount: remaining,
+        discount: disc,
+        status: 'reserved'
+      };
+      
+      let {error} = await supabase.from('bookings').insert([insertData]);
+      if(error) {
+        alert('خطأ في الحجز: ' + error.message);
+      } else {
+        await supabase.from('rooms').update({status:'reserved'}).eq('number', roomNumber);
+        setModal(null);
+        fetchAllData();
+        pushNotif('حجز جديد', `${guestName} - غرفة ${roomNumber}`);
+      }
+      setSubmitting(false);
+    };
+
+    return <ModalWrap>
+      <h3 style={{fontWeight:700}}>حجز غرفة {roomNumber}</h3>
+      {banned && <div style={{background:'#fee2e2',border:'2px solid #ef4444',padding:8,borderRadius:8,marginBottom:8,color:'#991b1b',fontSize:12}}>🚫 ممنوع: {banned.name} - {banned.reason}</div>}
+      <div style={{display:'flex',gap:8,marginTop:12}}>
+        <button onClick={()=>{ setBookingType('mabit'); setHours(0); }} style={{flex:1,padding:8,borderRadius:8,border: bookingType==='mabit'?'2px solid #C9A86A':'1px solid #ddd', background: bookingType==='mabit'?'#fffbeb':'#fff'}}>🌙 مبيت<br/>{mabitPrice.toLocaleString()} ر.ي/ليلة</button>
+        <button onClick={()=>{ setBookingType('istiraha'); setHours(4); }} style={{flex:1,padding:8,borderRadius:8,border: bookingType==='istiraha'?'2px solid #8b5cf6':'1px solid #ddd', background: bookingType==='istiraha'?'#f5f3ff':'#fff'}}>☀️ استراحة<br/>{istirahaPrice.toLocaleString()} ر.ي (4 ساعات)</button>
+      </div>
+      <div style={{display:'flex',flexDirection:'column',gap:8,marginTop:12}}>
+        <input placeholder="اسم النزيل *" value={guestName} onChange={e=>setGuestName(e.target.value)} style={{padding:10,border:'1px solid #ddd',borderRadius:10}}/>
+        <input placeholder="هاتف" value={guestPhone} onChange={e=>setGuestPhone(e.target.value)} style={{padding:10,border:'1px solid #ddd',borderRadius:10}}/>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
+          <input type="date" value={checkIn} disabled style={{padding:10,border:'1px solid #ddd',borderRadius:10, background:'#f3f4f6', color:'#6b7280'}}/>
+          {bookingType === 'istiraha' && (
+            <div>
+              <label style={{fontSize:11}}>عدد الساعات (1-6)</label>
+              <input type="number" min="1" max="6" value={hours} onChange={e=>{ const v=Number(e.target.value); if(v>=1 && v<=6) setHours(v); }} style={{width:'100%',padding:10,border:'1px solid #ddd',borderRadius:10}}/>
+            </div>
+          )}
+          {bookingType === 'mabit' && (
+            <div style={{padding:10,background:'#f9fafb',borderRadius:10,fontSize:12,color:'#555'}}>
+              🕛 المغادرة: {finalCheckOut} (12 ظهراً)
+            </div>
+          )}
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
+          <input type="number" placeholder="مدفوع" value={paidAmount} onChange={e=>setPaidAmount(e.target.value)} style={{padding:10,border:'1px solid #ddd',borderRadius:10}}/>
+          <input type="number" placeholder="خصم" value={discount} onChange={e=>setDiscount(e.target.value)} style={{padding:10,border:'1px solid #ddd',borderRadius:10}}/>
+        </div>
+        <div style={{fontSize:13,background:'#f9fafb',padding:8,borderRadius:8}}>
+          <div>الإجمالي: {finalTotal.toLocaleString()} ر.ي</div>
+          <div style={{color:'#dc2626'}}>المتبقي: {remaining.toLocaleString()} ر.ي</div>
+        </div>
+      </div>
+      <div className="modal-buttons">
+        <button onClick={()=>setModal(null)} className="btn btn-outline" style={{flex:1}}>إلغاء</button>
+        <button onClick={handleConfirm} className="btn btn-primary" style={{flex:1}} disabled={submitting}>تأكيد</button>
+      </div>
+    </ModalWrap>;
+  };
+
+  const ServiceModal=()=>{ const [amount,setAmount]=React.useState(''); const [reason,setReason]=React.useState(''); const b=modal.data; return <ModalWrap><h3 style={{fontWeight:700}}>خدمة – غرفة {b.room_number}</h3><input type="number" placeholder="المبلغ" value={amount} onChange={e=>setAmount(e.target.value)} style={{width:'100%',padding:10,border:'1px solid #ddd',borderRadius:10,marginTop:12}}/><input placeholder="السبب" value={reason} onChange={e=>setReason(e.target.value)} style={{width:'100%',padding:10,border:'1px solid #ddd',borderRadius:10,marginTop:8}}/><div className="modal-buttons"><button onClick={()=>setModal(null)} className="btn btn-outline" style={{flex:1}}>إلغاء</button><button onClick={()=>addService(b,Number(amount),reason)} className="btn btn-primary" style={{flex:1}}>إضافة</button></div></ModalWrap>; };
+  const markCleaned=async(roomNumber)=>{ setSubmitting(true); try{ await supabase.from('rooms').update({status:'available'}).eq('number',String(roomNumber)); }catch(e){} setRooms(prev=>prev.map(r=>String(r.number)===String(roomNumber)?{...r,status:'available'}:r)); await fetchAllData(); setSubmitting(false); pushNotif('🧹 تنظيف غرفة '+roomNumber,'تم تنظيف الغرفة وأصبحت جاهزة'); };
+  const resetRoom=async(roomNumber)=>{ if(!isAdmin) return alert('للمدراء فقط'); if(!confirm(`إعادة تعيين غرفة ${roomNumber}؟`)) return; setSubmitting(true); try{ await supabase.from('rooms').update({status:'available'}).eq('number',String(roomNumber)); }catch(e){} setRooms(prev=>prev.map(r=>String(r.number)===String(roomNumber)?{...r,status:'available'}:r)); await fetchAllData(); setSubmitting(false); pushNotif('🔓 فك غرفة '+roomNumber,'تم فك الحجز يدوياً'); };
+  const CheckoutModal=()=>{ const [reason,setReason]=React.useState(''); const b=modal.data; return <ModalWrap><h3 style={{fontWeight:700}}>خروج – غرفة {b.room_number}</h3><p style={{fontSize:13,marginTop:8}}>النزيل: {b.guest_name} – المتبقي: {b.remaining_amount?.toLocaleString()}</p><input placeholder="سبب الدين" value={reason} onChange={e=>setReason(e.target.value)} style={{width:'100%',padding:10,border:'1px solid #ddd',borderRadius:10,marginTop:8}}/><div className="modal-buttons"><button onClick={()=>setModal(null)} className="btn btn-outline" style={{flex:1}}>إلغاء</button><button onClick={()=>checkout(b,reason)} className="btn btn-danger" style={{flex:1}}>تأكيد الخروج</button></div></ModalWrap>; };
+  const PaymentModal=()=>{ const [amount,setAmount]=React.useState(modal.data.remaining); const d=modal.data; return <ModalWrap><h3 style={{fontWeight:700}}>سداد – {d.guest_name}</h3><p style={{fontSize:13,marginTop:8}}>المتبقي: {d.remaining?.toLocaleString()}</p><input type="number" value={amount} onChange={e=>setAmount(Number(e.target.value))} style={{width:'100%',padding:10,border:'1px solid #ddd',borderRadius:10,marginTop:8}}/><div className="modal-buttons"><button onClick={()=>setModal(null)} className="btn btn-outline" style={{flex:1}}>إلغاء</button><button onClick={()=>payDebt(d,amount)} className="btn btn-primary" style={{flex:1}}>سداد</button></div></ModalWrap>; };
+  const PriceModal=()=>{ const [newPrice,setNewPrice]=React.useState(modal.data.currentPrice); const rn=modal.data.roomNumber; return <ModalWrap><h3 style={{fontWeight:700}}>تعديل سعر غرفة {rn}</h3><p style={{fontSize:12,color:'#888',marginTop:4}}>السعر الحالي: {modal.data.currentPrice.toLocaleString()}</p><input type="number" value={newPrice} onChange={e=>setNewPrice(Number(e.target.value))} style={{width:'100%',padding:10,border:'1px solid #ddd',borderRadius:10,marginTop:12}}/><div className="modal-buttons"><button onClick={()=>setModal(null)} className="btn btn-outline" style={{flex:1}}>إلغاء</button><button onClick={()=>updateRoomPrice(rn,newPrice)} className="btn btn-primary" style={{flex:1}}>تحديث</button></div></ModalWrap>; };
+  const BannedModal=()=>{
+    const [bName, setBName]=React.useState(''); const [bPhone, setBPhone]=React.useState(''); const [bId, setBId]=React.useState(''); const [bReason, setBReason]=React.useState('');
+    return <ModalWrap><h3 style={{fontWeight:800,marginBottom:10}}>🚫 إضافة ممنوع</h3><div style={{display:'flex',flexDirection:'column',gap:8}}><input value={bName} onChange={e=>setBName(e.target.value)} placeholder="الاسم *" style={{padding:10,borderRadius:8,border:'1px solid #ddd'}}/><input value={bPhone} onChange={e=>setBPhone(e.target.value)} placeholder="الجوال" style={{padding:10,borderRadius:8,border:'1px solid #ddd'}}/><input value={bId} onChange={e=>setBId(e.target.value)} placeholder="الهوية" style={{padding:10,borderRadius:8,border:'1px solid #ddd'}}/><textarea value={bReason} onChange={e=>setBReason(e.target.value)} placeholder="سبب المنع *" rows={3} style={{padding:10,borderRadius:8,border:'1px solid #ddd'}}/></div><div className="modal-buttons"><button onClick={()=>setModal(null)} className="btn btn-outline" style={{flex:1}}>إلغاء</button><button onClick={()=>{ if(!bName||!bReason) return alert('الاسم والسبب مطلوب'); addBannedPerson({name:bName, phone:bPhone, id_number:bId, reason:bReason}); }} className="btn btn-danger" style={{flex:1}}>إضافة</button></div></ModalWrap>;
+  };
+  const SendNotifModal=()=>{
+    const [t,setT]=React.useState(''); const [b,setB]=React.useState('');
+    return <ModalWrap><h3>📢 إرسال إشعار</h3><input value={t} onChange={e=>setT(e.target.value)} placeholder="العنوان" style={{width:'100%',padding:10,borderRadius:8,border:'1px solid #ddd',marginTop:8}}/><textarea value={b} onChange={e=>setB(e.target.value)} placeholder="النص" rows={4} style={{width:'100%',padding:10,borderRadius:8,border:'1px solid #ddd',marginTop:8}}></textarea><div className="modal-buttons"><button onClick={()=>setModal(null)} className="btn btn-outline" style={{flex:1}}>إلغاء</button><button onClick={async()=>{ if(t.trim()){ pushNotif(t, b); setModal(null); } else alert('اكتب عنوان'); }} className="btn btn-primary" style={{flex:1}}>إرسال</button></div></ModalWrap>;
+  };
+
+  const PERMS_LIST = [
+    {key:'edit_general', label:'✅ تعديل عام (يفتح الحجز والخروج والخدمات والتقارير) – انصح به للموظف'},
+    {key:'manage_bookings', label:'📋 إدارة الحجوزات (حجز، تأكيد، إلغاء، خروج، خدمة)'},
+    {key:'manage_rooms', label:'🏠 إدارة الغرف (تعديل الأسعار)'},
+    {key:'manage_debts', label:'💰 إدارة الديون (سداد وحذف)'},
+    {key:'manage_users', label:'👥 إدارة المستخدمين'}
+  ];
+
+  const UserModal=()=>{
+    const isEdit = !!modal.data?.id;
+    const [ud,setUd]=React.useState(()=> {
+      const d = modal.data || {username:'',display_name:'',role:'employee', permissions:['edit_general']};
+      if(!d.permissions) d.permissions = ['edit_general'];
+      return d;
+    });
+    const [email,setEmail]=React.useState('');
+    const [password,setPassword]=React.useState('');
+    const togglePerm = (key) => {
+      const curr = ud.permissions||[];
+      if(curr.includes(key)) setUd(prev=>({...prev, permissions: curr.filter(x=>x!==key)}));
+      else setUd(prev=>({...prev, permissions: [...curr, key]}));
+    };
+    return <ModalWrap>
+      <h3 style={{fontWeight:800, fontSize:16}}>{isEdit?'✏️ تعديل مستخدم':'➕ إضافة مستخدم مباشر'}</h3>
+      {!isEdit && <div style={{background:'#f0fdf4',border:'1px solid #bbf7d0',padding:10,borderRadius:10,marginTop:8,fontSize:11}}>اكتب الإيميل والباسورد وسيتم إنشاء حساب Auth + Profile تلقائياً</div>}
+      <div style={{display:'flex',flexDirection:'column',gap:10,marginTop:14}}>
+        {!isEdit && <>
+          <input placeholder="البريد * ahmed@hotel.com" value={email} onChange={e=>setEmail(e.target.value)} style={{padding:11,border:'1px solid #ddd',borderRadius:10,direction:'ltr'}} type="email"/>
+          <input placeholder="كلمة السر * 6 أحرف على الأقل" value={password} onChange={e=>setPassword(e.target.value)} style={{padding:11,border:'1px solid #ddd',borderRadius:10,direction:'ltr'}} type="password"/>
+        </>}
+        {isEdit && <input value={ud.id} disabled style={{padding:10,border:'1px solid #eee',borderRadius:10,direction:'ltr',background:'#f9fafb',fontSize:10}}/>}
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
+          <input placeholder="اسم المستخدم" value={ud.username||''} onChange={e=>setUd(prev=>({...prev,username:e.target.value}))} style={{padding:10,border:'1px solid #ddd',borderRadius:10}}/>
+          <input placeholder="الاسم الظاهر" value={ud.display_name||''} onChange={e=>setUd(prev=>({...prev,display_name:e.target.value}))} style={{padding:10,border:'1px solid #ddd',borderRadius:10}}/>
+        </div>
+        <select value={ud.role} onChange={e=>{ if(e.target.value==='superadmin' && !isSuperAdmin){ alert('⛔ فقط المدير العام'); return; } setUd(prev=>({...prev,role:e.target.value})); }} style={{padding:11,border:'1px solid #ddd',borderRadius:10,background:'#fff'}}>
+          <option value="employee">موظف استقبال</option>
+          <option value="admin">مدير</option>
+          {isSuperAdmin && <option value="superadmin">مدير عام</option>}
+        </select>
+        <div style={{border:'2px solid #C9A86A',borderRadius:14,padding:14,background:'#FFFEF5'}}>
+          <div style={{fontWeight:800,fontSize:13,marginBottom:10,display:'flex',alignItems:'center',gap:6}}>🔑 الصلاحيات – اختر ما يحتاجه الموظف:</div>
+          {PERMS_LIST.map(p=>(
+            <label key={p.key} style={{display:'flex',alignItems:'flexStart',gap:10,padding:'8px 0',fontSize:12,cursor:'pointer',borderBottom:'1px solid #f3e8d0'}}>
+              <input type="checkbox" checked={(ud.permissions||[]).includes(p.key)} onChange={()=>togglePerm(p.key)} style={{width:18,height:18,marginTop:2}}/>
+              <span style={{flex:1, lineHeight:'1.4'}}>{p.label}</span>
+            </label>
+          ))}
+          <div style={{fontSize:11,color:'#92400e',marginTop:10,background:'#fef3c7',padding:8,borderRadius:8}}>
+            💡 للموظف العادي فعّل أول خيارين: <b>تعديل عام + إدارة الحجوزات</b> – بيقدر يحجز ويخرج ويشوف التقارير
+          </div>
+        </div>
+      </div>
+      <div className="modal-buttons">
+        <button onClick={()=>setModal(null)} className="btn btn-outline" style={{flex:1, padding:12}}>إلغاء</button>
+        <button onClick={async()=>{
+          if(isEdit){
+            if(!ud.id) return alert('UUID مطلوب');
+            await updateUser(ud.id, {username:ud.username, display_name:ud.display_name, role:ud.role, permissions: ud.permissions||[]});
+          } else {
+            if(!email || !password) return alert('الإيميل والباسورد مطلوبة');
+            if(password.length<6) return alert('الباسورد 6 أحرف على الأقل');
+            setSubmitting(true);
+            try{
+              const {data:signUpData, error:signUpError} = await supabase.auth.signUp({email: email.trim(), password: password.trim()});
+              if(signUpError) throw signUpError;
+              const newId = signUpData.user?.id;
+              if(!newId) throw new Error('لم يتم إنشاء ID – تأكد من إيقاف تأكيد الإيميل في Supabase');
+              const profile = {id: newId, username: ud.username || email.split('@')[0], display_name: ud.display_name || email, role: ud.role, permissions: ud.permissions||['edit_general']};
+              const {error:profileError} = await supabase.from('profiles').insert([profile]);
+              if(profileError) throw profileError;
+              alert('✅ تم إنشاء المستخدم: ' + email + ' بصلاحيات: ' + (ud.permissions||[]).join(', '));
+              setModal(null);
+              await fetchAllData();
+            }catch(err){
+              if(err.message.includes('already registered')){
+                alert('⚠️ الإيميل موجود مسبقاً');
+              } else {
+                alert('❌ خطأ: ' + err.message);
+              }
+            }
+            setSubmitting(false);
+          }
+        }} className="btn btn-primary" style={{flex:1, padding:12, fontSize:14, fontWeight:800}} disabled={submitting}>
+          {submitting ? 'جاري...' : isEdit?'💾 حفظ التعديل':'✅ إنشاء الحساب'}
+        </button>
+      </div>
+    </ModalWrap>;
+  };
+
+  // ===== التذييل =====
+  const Footer = () => (
+    <div className="footer">
+      <div className="inner">
+        <img src={LOGO_JAWHARA} className="logo" alt="شعار الجوهرة" />
+        <div className="info">
+          <div className="title">🏢 شركة الجوهرة للحلول التقنية والبرمجيات</div>
+          <div className="grid">
+            <div>💻 برمجة صفحات خاصة وصفحات الويب للمايكروتيك</div>
+            <div>🌐 برمجة شبكات المايكروتيك بجميع الأقسام والأفكار</div>
+            <div>📹 برمجة الكاميرات وأنظمة المراقبة</div>
+            <div>🏨 الأنظمة الفندقية والشقق المفروشة - V84</div>
+          </div>
+          <div style={{marginTop:6,fontSize:9,color:'#94a3b8',display:'flex',gap:8,flexWrap:'wrap'}}>
+            <span>👨‍💻 المهندس عوض باعامر</span><span>•</span><span>📞 الدعم الفني: متاح 24/7</span><span>•</span><span style={{color:'#fbbf24'}}>⚙️ للفخامة عنوان</span>
+          </div>
+        </div>
+        <div className="badge">
+        </div>
+      </div>
+    </div>
+  );
+
+  // ===== واجهة المستخدم الرئيسية =====
+  return (
+    <div style={{minHeight:'100vh',background:'#f8f7f4'}}>
+      <header className="header">
+        <div className="logo-area">
+          <img src={LOGO_JAWHARA} alt="جوهرة" />
+          <div className="brand">
+            فندق برج المهرة
+            <small>شركة الجوهرة للحلول التقنية • للفخامة عنوان</small>
+          </div>
+          <span className="version">V84</span>
+        </div>
+        <div className="user-area">
+          <div style={{position:'relative'}}>
+            <button onClick={()=>setShowNotifications(!showNotifications)} style={{padding:'4px 8px',border:'1px solid #C9A86A',borderRadius:8,background:'#fff',cursor:'pointer',fontSize:12}}>🔔{notifications.length>0 && <span style={{background:'#ef4444',color:'#fff',borderRadius:8,padding:'0 4px',fontSize:8,marginLeft:3}}>{notifications.length}</span>}</button>
+            {showNotifications && (
+              <div style={{position:'absolute', top:32, left:0, width:260, background:'#fff', border:'1px solid #ddd', borderRadius:10, zIndex:9999, maxHeight:300, overflowY:'auto', boxShadow:'0 8px 20px rgba(0,0,0,0.15)', fontSize:11}}>
+                <div style={{padding:6, borderBottom:'1px solid #eee', display:'flex', justifyContent:'space-between', alignItems:'center'}}><b>الاشعارات ({notifications.length})</b><div style={{display:'flex',gap:4}}><button onClick={()=>{ setNotifications([]); localStorage.removeItem('hotel_notif'); }} style={{fontSize:8,color:'red',background:'none',border:'none',cursor:'pointer'}}>حذف الكل</button><button onClick={()=>setShowNotifications(false)} style={{border:'none',background:'none'}}>✕</button></div></div>
+                {notifications.length===0 ? <div style={{padding:12,textAlign:'center',fontSize:10,color:'#999'}}>لا يوجد</div> : notifications.map(n=>(
+                  <div key={n.id} style={{padding:'6px 8px',borderBottom:'1px solid #f5f5f5'}}><div style={{fontWeight:700,fontSize:10}}>{n.title}</div><div style={{fontSize:9}}>{n.body}</div><div style={{fontSize:8,color:'#999'}}>{n.time}</div></div>
+                ))}
+              </div>
+            )}
+          </div>
+          <span className="username">{user.display_name || user.username || user.email}</span>
+          <button onClick={fetchAllData} className="btn btn-info" style={{fontSize:10,padding:'4px 8px',minWidth:'auto'}}>⟳</button>
+          <button onClick={onLogout} className="btn btn-danger" style={{fontSize:10,padding:'4px 8px',minWidth:'auto'}}>خروج</button>
+        </div>
+      </header>
+      <div className="container">
+        <div className="tabs">
+          {[{id:'rooms',label:'🏠 الغرف'},{id:'bookings',label:'📋 الحجوزات'},{id:'debts',label:'💰 الديون'},{id:'reports',label:'📊 التقارير', perm: canViewReports},{id:'users',label:'👥 المستخدمين', perm: isAdmin},{id:'banned',label:'🚫 الممنوعين', perm: isAdmin},{id:'settings',label:'⚙️ الإعدادات', perm: isAdmin}].filter(t=> t.perm===undefined || t.perm).map(t=><button key={t.id} onClick={()=>setActiveTab(t.id)} className={activeTab===t.id?'btn btn-primary':'btn btn-outline'}>{t.label}</button>)}
+          {isAdmin && <button onClick={()=>setModal({type:'sendNotif'})} className="btn btn-warning" style={{fontSize:10,minWidth:'auto'}}>📢 إشعار</button>}
+        </div>
+        {error && <div className="alert-box">{error}</div>}
+        {loading?<div style={{textAlign:'center',padding:40}}>جاري التحميل...</div>:<>
+          {activeTab==='rooms'&&renderRooms()}
+          {activeTab==='bookings'&&renderBookings()}
+          {activeTab==='debts'&&renderDebts()}
+          {activeTab==='reports'&&renderReports()}
+          {activeTab==='users'&&renderUsers()}
+          {activeTab==='banned'&&renderBanned()}
+          {activeTab==='settings'&&<SettingsPanel settings={settings} setSettings={setSettings} saveSettings={saveSettings} />}
+        </>}
+        <Footer />
+      </div>
+      {modal?.type==='booking'&&<BookingModal/>}
+      {modal?.type==='service'&&<ServiceModal/>}
+      {modal?.type==='checkout'&&<CheckoutModal/>}
+      {modal?.type==='payment'&&<PaymentModal/>}
+      {modal?.type==='price'&&<PriceModal/>}
+      {modal?.type==='user'&&<UserModal/>}
+      {modal?.type==='banned'&&<BannedModal/>}
+      {modal?.type==='sendNotif'&&<SendNotifModal/>}
+    </div>
+  );
+}
+
+function App(){
+  const [user,setUser]=React.useState(null); const [loading,setLoading]=React.useState(true); const [conn,setConn]=React.useState(false);
+  React.useEffect(()=>{
+    (async()=>{
+      const {data}=await supabase.auth.getSession();
+      if(data.session?.user){
+        const u=data.session.user; let role='employee'; let perms=[];
+        let displayName = u.email;
+        if(u.email===SUPER_ADMIN_EMAIL){ role='superadmin'; perms=['edit_general','manage_rooms','manage_bookings','manage_debts','manage_users']; }
+        else{ const {data:p}=await supabase.from('profiles').select('*').eq('id',u.id).maybeSingle(); if(p){ role=p.role; perms=p.permissions||[]; displayName = p.display_name || p.username || u.email; } }
+        setUser({...u, role, permissions:perms, display_name: displayName});
+      }
+      setConn(true); setLoading(false);
+    })();
+    const {data:sub}=supabase.auth.onAuthStateChange((_e,sess)=>{ if(!sess) setUser(null); });
+    return ()=>sub.subscription.unsubscribe();
+  },[]);
+  if(loading) return <div style={{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center'}}>جاري التحميل...</div>;
+  if(!user) return <LoginScreen onLogin={setUser} connectionStatus={conn}/>;
+  return <Dashboard user={user} onLogout={async()=>{ await supabase.auth.signOut(); setUser(null); }}/>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
